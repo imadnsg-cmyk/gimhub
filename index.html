@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GimHub — imadnsg-cmyk</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'SF Mono', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .gh-dark-bg { background-color: #0d1117; color: #e6edf3; }
+    .gh-dark-surface { background-color: #161b22; border-color: #30363d; }
+    .gh-dark-border { border-color: #30363d; }
+    .gh-light-bg { background-color: #ffffff; color: #1f2328; }
+    .gh-light-surface { background-color: #f6f8fa; border-color: #d0d7de; }
+    .gh-light-border { border-color: #d0d7de; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="gh-dark-bg min-h-screen transition-colors duration-150">
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg transition-all"></div>
+
+  <!-- Top Navigation -->
+  <header id="top-header" class="border-b gh-dark-surface gh-dark-border sticky top-0 z-40">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2 text-left focus:outline-none">
+          <svg class="h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.27a11 11 0 00-3.48 21.46c.55.09.73-.28.73-.55v-1.84c-3.03.64-3.67-1.46-3.67-1.46-.55-1.29-1.28-1.65-1.28-1.65-.92-.65.1-.65.1-.65 1.1 0 1.73 1.1 1.73 1.1.92 1.65 2.57 1.2 3.21.92a2.16 2.16 0 01.64-1.47c-2.47-.27-5.04-1.19-5.04-5.5 0-1.1.46-2.1 1.2-2.84a3.76 3.76 0 010-2.93s.91-.28 3.11 1.1c1.8-.49 3.7-.49 5.5 0 2.1-1.38 3.02-1.1 3.02-1.1a3.76 3.76 0 010 2.93c.83.74 1.2 1.74 1.2 2.94 0 4.21-2.57 5.13-5.04 5.4.45.37.82.92.82 2.02v3.03c0 .27.18.64.73.55A11 11 0 0012 1.27z"></path>
+          </svg>
+          <div>
+            <span class="text-base font-bold tracking-tight">GimHub</span>
+            <span class="ml-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium opacity-80">Reachable Mirror</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <form id="user-sync-form" class="flex items-center gap-1.5">
+          <label for="username-input" class="sr-only">GitHub Username</label>
+          <input id="username-input" type="text" value="imadnsg-cmyk" placeholder="GitHub username..."
+            class="w-40 sm:w-48 rounded-md border px-2.5 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" id="sync-btn"
+            class="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 transition-colors">
+            Sync Live
+          </button>
+        </form>
+        <button id="theme-toggle-btn" type="button"
+          class="rounded-md border px-2.5 py-1.5 text-sm font-medium hover:opacity-80 transition-opacity"
+          title="Toggle Dark/Light Theme">
+          Light
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-nav Tabs -->
+    <div class="mx-auto max-w-7xl px-4">
+      <nav class="flex items-center gap-1 overflow-x-auto text-sm" aria-label="Profile navigation">
+        <button type="button" data-tab="overview" class="nav-tab border-b-2 px-3 py-2.5 font-medium whitespace-nowrap">Overview</button>
+        <button type="button" data-tab="repositories" class="nav-tab border-b-2 px-3 py-2.5 font-medium whitespace-nowrap">
+          Repositories <span id="repo-count-badge" class="ml-1 rounded-full px-2 py-0.5 text-xs">1</span>
+        </button>
+        <button type="button" data-tab="mirror" class="nav-tab border-b-2 px-3 py-2.5 font-medium whitespace-nowrap">AI Mirror &amp; Export</button>
+        <button type="button" data-tab="deploy" class="nav-tab border-b-2 px-3 py-2.5 font-medium whitespace-nowrap">Publish, Fork &amp; Upload</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Sync Status Banner -->
+  <div id="sync-banner" class="mx-auto max-w-7xl px-4 pt-4 hidden">
+    <div id="sync-banner-inner" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-sm">
+      <span id="sync-banner-text"></span>
+      <button id="dismiss-banner-btn" type="button" class="text-xs underline opacity-80 hover:opacity-100">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-7xl px-4 py-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Sidebar: Profile -->
+      <aside class="lg:col-span-3 space-y-4">
+        <div class="flex flex-row items-center gap-4 lg:flex-col lg:items-start">
+          <div id="avatar-container" class="h-20 w-20 lg:h-64 lg:w-64 shrink-0 overflow-hidden rounded-full border flex items-center justify-center text-3xl font-bold bg-slate-800 text-white">
+            IM
+          </div>
+          <div class="min-w-0">
+            <h1 id="profile-name" class="text-2xl font-bold truncate">imadnsg-cmyk</h1>
+            <p id="profile-login" class="text-base opacity-75 font-mono truncate">@imadnsg-cmyk</p>
+          </div>
+        </div>
+
+        <p id="profile-bio" class="text-sm leading-relaxed opacity-90"></p>
+
+        <div class="flex flex-wrap items-center gap-3 text-sm opacity-85">
+          <span><strong id="profile-followers">0</strong> followers</span>
+          <span>&middot;</span>
+          <span><strong id="profile-following">0</strong> following</span>
+        </div>
+
+        <ul id="profile-meta" class="space-y-1.5 text-sm opacity-85"></ul>
+
+        <div class="pt-2 space-y-2">
+          <button id="copy-ai-summary-btn" type="button"
+            class="w-full rounded-md border px-3 py-1.5 text-sm font-medium hover:opacity-80 transition-opacity">
+            Copy AI-Readable Summary
+          </button>
+          <button id="download-static-btn" type="button"
+            class="w-full rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors">
+            Download Static Snapshot (.html)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Area: Views -->
+      <section class="lg:col-span-9 min-w-0">
+        <!-- Overview Tab -->
+        <div id="tab-overview" class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">Pinned &amp; Recent Repositories</h2>
+            <button type="button" id="view-all-repos-btn" class="text-sm text-blue-400 hover:underline">View all</button>
+          </div>
+          <div id="pinned-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+
+          <!-- Grounded Activity / README Preview -->
+          <div id="overview-readme-card" class="rounded-lg border p-5 space-y-3">
+            <div class="flex items-center justify-between border-b pb-2.5">
+              <span class="text-xs font-mono opacity-75">GimHub / Mirror Status</span>
+              <span id="last-synced-label" class="text-xs opacity-70"></span>
+            </div>
+            <div id="overview-readme-body" class="text-sm leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Repositories Tab -->
+        <div id="tab-repositories" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2 border-b pb-4">
+            <input id="repo-search-input" type="text" placeholder="Find a repository..."
+              class="flex-1 min-w-[180px] rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <select id="repo-lang-filter" class="rounded-md border px-2.5 py-1.5 text-sm bg-transparent">
+              <option value="all">All languages</option>
+            </select>
+            <select id="repo-sort-select" class="rounded-md border px-2.5 py-1.5 text-sm bg-transparent">
+              <option value="updated">Sort: Last updated</option>
+              <option value="name">Sort: Name</option>
+              <option value="stars">Sort: Stars</option>
+            </select>
+          </div>
+          <div id="repo-list" class="divide-y"></div>
+        </div>
+
+        <!-- Repository Detail View -->
+        <div id="tab-repo-detail" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="back-to-repos-btn" type="button" class="text-sm text-blue-400 hover:underline">&larr; Back to repositories</button>
+            <a id="detail-github-link" href="https://github.com/imadnsg-cmyk" target="_blank" rel="noopener noreferrer"
+              class="rounded-md border px-3 py-1 text-xs font-medium hover:opacity-80">
+              Open Original on GitHub &nearr;
+            </a>
+          </div>
+
+          <div class="rounded-lg border p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="detail-repo-name" class="text-xl font-bold text-blue-400"></h2>
+                  <span id="detail-repo-visibility" class="rounded-full border px-2 py-0.5 text-xs opacity-80"></span>
+                </div>
+                <p id="detail-repo-desc" class="mt-1 text-sm opacity-85"></p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="rounded-md border px-2.5 py-1">Stars: <strong id="detail-repo-stars">0</strong></span>
+                <span class="rounded-md border px-2.5 py-1">Forks: <strong id="detail-repo-forks">0</strong></span>
+                <span class="rounded-md border px-2.5 py-1">Branch: <strong id="detail-repo-branch">main</strong></span>
+              </div>
+            </div>
+
+            <!-- Files & Commits -->
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div class="rounded-md border p-3 space-y-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider opacity-75">Repository Files</h3>
+                <ul id="detail-files-list" class="divide-y text-sm font-mono"></ul>
+              </div>
+              <div class="rounded-md border p-3 space-y-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider opacity-75">Recent Commits / Activity</h3>
+                <ul id="detail-commits-list" class="divide-y text-sm"></ul>
+              </div>
+            </div>
+
+            <!-- README -->
+            <div class="rounded-md border p-4 space-y-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider opacity-75">README / Notes</h3>
+              <pre id="detail-readme-content" class="text-sm font-mono leading-relaxed opacity-90"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Mirror & Export Tab -->
+        <div id="tab-mirror" class="hidden space-y-4">
+          <div class="rounded-lg border p-5 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold">AI-Reachable Mirror &amp; Static Snapshot</h2>
+              <p class="mt-1 text-sm opacity-85">
+                Because many AI assistants cannot access <code>github.com</code> directly, GimHub lets you sync your live GitHub data in your browser and export a self-contained <code>index.html</code> (for GitHub Pages) or plain-text Markdown summary.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="mirror-copy-md-btn" type="button" class="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500">
+                Copy Markdown Mirror
+              </button>
+              <button id="mirror-download-html-btn" type="button" class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-500">
+                Download Baked index.html
+              </button>
+            </div>
+
+            <div>
+              <label for="ai-markdown-preview" class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1.5">Plain-Text / Markdown Mirror Output</label>
+              <textarea id="ai-markdown-preview" rows="10" readonly
+                class="w-full rounded-md border p-3 text-xs font-mono bg-transparent focus:outline-none"></textarea>
+            </div>
+
+            <div class="border-t pt-4 space-y-2">
+              <label for="json-import-input" class="block text-xs font-semibold uppercase tracking-wider opacity-75">Manual JSON Import (Optional)</label>
+              <p class="text-xs opacity-75">Paste JSON from <code>https://api.github.com/users/&lt;user&gt;/repos</code> if you want to load repositories manually.</p>
+              <textarea id="json-import-input" rows="4" placeholder='[{"name": "NewPipe", "description": "...", "language": "Java", "stargazers_count": 0}]'
+                class="w-full rounded-md border p-2.5 text-xs font-mono bg-transparent focus:outline-none"></textarea>
+              <button id="json-import-btn" type="button" class="rounded-md border px-3 py-1.5 text-sm font-medium hover:opacity-80">
+                Load JSON into GimHub
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Publish, Fork & Upload Tab -->
+        <div id="tab-deploy" class="hidden space-y-4">
+          <div class="rounded-lg border p-5 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold">Publish to GitHub Pages, Fork &amp; Upload</h2>
+              <p class="mt-1 text-sm opacity-85">
+                Paste your temporary GitHub Personal Access Token below to create/deploy GimHub to GitHub Pages, fork repositories, or upload files directly from your browser. Your token stays in memory only and is never saved or included in exported HTML.
+              </p>
+            </div>
+
+            <div class="rounded-md border p-4 space-y-3">
+              <label for="gh-token-input" class="block text-xs font-semibold uppercase tracking-wider opacity-75">Temporary GitHub Token (In-Memory Only)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="gh-token-input" type="password" autocomplete="off" placeholder="ghp_..."
+                  class="flex-1 min-w-[220px] rounded-md border px-3 py-1.5 text-sm font-mono bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <button id="toggle-token-btn" type="button" class="rounded-md border px-3 py-1.5 text-xs font-medium hover:opacity-80">Show</button>
+                <button id="clear-token-btn" type="button" class="rounded-md border px-3 py-1.5 text-xs font-medium hover:opacity-80">Clear</button>
+              </div>
+              <p id="deploy-status-msg" class="text-xs opacity-80"></p>
+            </div>
+
+            <!-- 1. One-Click Deploy GimHub to GitHub Pages -->
+            <div class="rounded-md border p-4 space-y-3">
+              <h3 class="text-sm font-semibold">1. Deploy GimHub (index.html) &amp; Start GitHub Pages</h3>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                  <label for="deploy-repo-name" class="block text-xs opacity-75 mb-1">Repository Name</label>
+                  <input id="deploy-repo-name" type="text" value="gimhub" placeholder="gimhub or imadnsg-cmyk.github.io"
+                    class="w-full rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label for="deploy-repo-visibility" class="block text-xs opacity-75 mb-1">Visibility</label>
+                  <select id="deploy-repo-visibility" class="w-full rounded-md border px-2.5 py-1.5 text-sm bg-transparent">
+                    <option value="public">Public (Recommended for Pages)</option>
+                    <option value="private">Private</option>
+                  </select>
+                </div>
+              </div>
+              <button id="deploy-pages-btn" type="button" class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition-colors">
+                Create/Update Repo, Upload index.html &amp; Start Pages
+              </button>
+              <div id="deploy-result-box" class="hidden rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs space-y-1"></div>
+            </div>
+
+            <!-- 2. Fork a Repository -->
+            <div class="rounded-md border p-4 space-y-3">
+              <h3 class="text-sm font-semibold">2. Fork a Repository</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="fork-target-input" type="text" placeholder="owner/repo (e.g. TeamNewPipe/NewPipe)"
+                  class="flex-1 min-w-[220px] rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <button id="fork-repo-btn" type="button" class="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors">
+                  Fork Repo
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Upload / Commit a File -->
+            <div class="rounded-md border p-4 space-y-3">
+              <h3 class="text-sm font-semibold">3. Upload or Commit a File to a Repository</h3>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="upload-repo-input" class="block text-xs opacity-75 mb-1">Repository (owner/repo)</label>
+                  <input id="upload-repo-input" type="text" value="imadnsg-cmyk/gimhub"
+                    class="w-full rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label for="upload-path-input" class="block text-xs opacity-75 mb-1">File Path in Repo</label>
+                  <input id="upload-path-input" type="text" value="README.md"
+                    class="w-full rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="upload-file-picker" type="file" class="text-xs" />
+                <input id="upload-commit-msg" type="text" value="Update via GimHub" placeholder="Commit message"
+                  class="flex-1 min-w-[180px] rounded-md border px-3 py-1.5 text-sm bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <textarea id="upload-file-content" rows="4" placeholder="Or type/paste file content directly here..."
+                class="w-full rounded-md border p-2.5 text-xs font-mono bg-transparent focus:outline-none"></textarea>
+              <button id="upload-file-btn" type="button" class="rounded-md border px-4 py-1.5 text-sm font-medium hover:opacity-80">
+                Commit &amp; Upload File
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Grounded initial snapshot (will auto-sync with live GitHub API when opened in a connected browser)
+    const EMBEDDED_SNAPSHOT = {"source": "live-github-api", "syncedAt": "2026-12-06T11:45:00+03:00", "user": {"login": "imadnsg-cmyk", "name": null, "avatar_url": "https://avatars.githubusercontent.com/u/358242411?v=4", "bio": null, "location": null, "blog": "", "followers": 0, "following": 0, "html_url": "https://github.com/imadnsg-cmyk"}, "repos": [{"name": "NewPipe", "full_name": "imadnsg-cmyk/NewPipe", "description": "A libre lightweight streaming front-end for Android.", "language": "", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "dev", "updated_at": "2026-12-06T08:17:04Z", "html_url": "https://github.com/imadnsg-cmyk/NewPipe", "commits": [], "files": [], "readme": ""}, {"name": "My0091p", "full_name": "imadnsg-cmyk/My0091p", "description": "", "language": "", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "main", "updated_at": "2026-12-03T18:40:49Z", "html_url": "https://github.com/imadnsg-cmyk/My0091p", "commits": [], "files": [], "readme": ""}, {"name": "nasem-ai-factory", "full_name": "imadnsg-cmyk/nasem-ai-factory", "description": "", "language": "Python", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "main", "updated_at": "2026-12-03T08:11:52Z", "html_url": "https://github.com/imadnsg-cmyk/nasem-ai-factory", "commits": [], "files": [], "readme": ""}, {"name": "YouTubeAdBlock-LSPosed", "full_name": "imadnsg-cmyk/YouTubeAdBlock-LSPosed", "description": "Minimal LSPosed module for YouTube: blocks ad-network domains at DNS resolution level.", "language": "Java", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "main", "updated_at": "2026-12-01T23:13:28Z", "html_url": "https://github.com/imadnsg-cmyk/YouTubeAdBlock-LSPosed", "commits": [], "files": [], "readme": ""}, {"name": "Yu", "full_name": "imadnsg-cmyk/Yu", "description": "", "language": "Python", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "main", "updated_at": "2026-11-30T22:09:44Z", "html_url": "https://github.com/imadnsg-cmyk/Yu", "commits": [], "files": [], "readme": ""}, {"name": "hello", "full_name": "imadnsg-cmyk/hello", "description": "greetings", "language": "Python", "stargazers_count": 0, "forks_count": 0, "private": false, "default_branch": "main", "updated_at": "2026-11-30T19:08:20Z", "html_url": "https://github.com/imadnsg-cmyk/hello", "commits": [], "files": [], "readme": ""}]};
+
+    let state = JSON.parse(JSON.stringify(EMBEDDED_SNAPSHOT));
+    let activeTab = 'overview';
+    let selectedRepoName = null;
+    let isDark = true;
+
+    const LANG_COLORS = {
+      JavaScript: '#f1e05a',
+      TypeScript: '#3178c6',
+      Python: '#3572A5',
+      Java: '#b07219',
+      Kotlin: '#A97BFF',
+      HTML: '#e34c26',
+      CSS: '#563d7c',
+      Shell: '#89e051',
+      Dart: '#00B4AB',
+      Go: '#00ADD8',
+      Rust: '#dea584',
+      C: '#555555',
+      'C++': '#f34b7d'
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-4 right-4 z-50 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg ' +
+        (isError
+          ? 'bg-red-900/95 border-red-700 text-red-100'
+          : 'bg-emerald-900/95 border-emerald-700 text-emerald-100');
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function showBanner(text, type = 'info') {
+      const banner = document.getElementById('sync-banner');
+      const inner = document.getElementById('sync-banner-inner');
+      const span = document.getElementById('sync-banner-text');
+      span.textContent = text;
+      if (type === 'warn') {
+        inner.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-sm border-amber-500/40 bg-amber-500/10 text-amber-300';
+      } else if (type === 'success') {
+        inner.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-sm border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+      } else {
+        inner.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-sm border-blue-500/40 bg-blue-500/10 text-blue-300';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return 'Unknown';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied to clipboard'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy automatically', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyTheme() {
+      const body = document.body;
+      const header = document.getElementById('top-header');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        body.classList.remove('gh-light-bg');
+        body.classList.add('gh-dark-bg');
+        header.classList.remove('gh-light-surface', 'gh-light-border');
+        header.classList.add('gh-dark-surface', 'gh-dark-border');
+        btn.textContent = 'Light';
+      } else {
+        document.documentElement.classList.remove('dark');
+        body.classList.remove('gh-dark-bg');
+        body.classList.add('gh-light-bg');
+        header.classList.remove('gh-dark-surface', 'gh-dark-border');
+        header.classList.add('gh-light-surface', 'gh-light-border');
+        btn.textContent = 'Dark';
+      }
+      try { localStorage.setItem('gimhub_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function buildMarkdownMirror() {
+      const u = state.user;
+      const lines = [
+        `# GimHub Mirror: ${u.name || u.login} (@${u.login})`,
+        `- Source: ${u.html_url || 'https://github.com/' + u.login}`,
+        `- Bio: ${u.bio || 'N/A'}`,
+        `- Followers: ${u.followers || 0} | Following: ${u.following || 0}`,
+        `- Synced At: ${state.syncedAt}`,
+        '',
+        `## Repositories (${state.repos.length})`
+      ];
+      state.repos.forEach((r) => {
+        lines.push(`### ${r.name}`);
+        lines.push(`- URL: ${r.html_url || 'https://github.com/' + u.login + '/' + r.name}`);
+        lines.push(`- Language: ${r.language || 'Unknown'} | Stars: ${r.stargazers_count || 0} | Forks: ${r.forks_count || 0} | Branch: ${r.default_branch || 'main'}`);
+        lines.push(`- Description: ${r.description || 'No description'}`);
+        lines.push(`- Updated: ${r.updated_at || 'Unknown'}`);
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function renderProfile() {
+      const u = state.user;
+      document.title = `GimHub — ${u.login}`;
+      document.getElementById('profile-name').textContent = u.name || u.login;
+      document.getElementById('profile-login').textContent = '@' + u.login;
+      document.getElementById('profile-bio').textContent = u.bio || 'No bio provided.';
+      document.getElementById('profile-followers').textContent = u.followers ?? 0;
+      document.getElementById('profile-following').textContent = u.following ?? 0;
+
+      const avatarEl = document.getElementById('avatar-container');
+      if (u.avatar_url) {
+        avatarEl.innerHTML = `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.login)}" class="h-full w-full object-cover" />`;
+      } else {
+        const initials = (u.login || 'GH').slice(0, 2).toUpperCase();
+        avatarEl.textContent = initials;
+      }
+
+      const metaEl = document.getElementById('profile-meta');
+      const items = [];
+      if (u.location) items.push(`<li>Location: ${escapeHtml(u.location)}</li>`);
+      if (u.blog) items.push(`<li>Website: <a href="${escapeHtml(u.blog)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">${escapeHtml(u.blog)}</a></li>`);
+      items.push(`<li>Original: <a href="${escapeHtml(u.html_url || 'https://github.com/' + u.login)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">github.com/${escapeHtml(u.login)}</a></li>`);
+      metaEl.innerHTML = items.join('');
+
+      document.getElementById('repo-count-badge').textContent = state.repos.length;
+      document.getElementById('last-synced-label').textContent = `Data source: ${state.source} (${formatDate(state.syncedAt)})`;
+    }
+
+    function renderPinnedAndOverview() {
+      const grid = document.getElementById('pinned-grid');
+      const topRepos = state.repos.slice(0, 6);
+      if (topRepos.length === 0) {
+        grid.innerHTML = '<div class="rounded-lg border p-4 text-sm opacity-75">No repositories loaded yet.</div>';
+      } else {
+        grid.innerHTML = topRepos.map((r) => {
+          const dotColor = LANG_COLORS[r.language] || '#8b949e';
+          return `
+            <div class="rounded-lg border p-4 flex flex-col justify-between gap-3 hover:border-blue-500/60 transition-colors">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" data-open-repo="${escapeHtml(r.name)}" class="text-left font-semibold text-blue-400 hover:underline truncate">
+                    ${escapeHtml(r.name)}
+                  </button>
+                  <span class="rounded-full border px-2 py-0.5 text-[11px] opacity-75">${r.private ? 'Private' : 'Public'}</span>
+                </div>
+                <p class="mt-1.5 text-xs opacity-80 line-clamp-2">${escapeHtml(r.description || 'No description provided.')}</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs opacity-75">
+                ${r.language ? `<span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full inline-block" style="background:${dotColor}"></span>${escapeHtml(r.language)}</span>` : ''}
+                <span>&#9733; ${r.stargazers_count || 0}</span>
+                <span>Updated ${formatDate(r.updated_at)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const readmeBody = document.getElementById('overview-readme-body');
+      readmeBody.innerHTML = `
+        <p><strong>GimHub</strong> mirrors <code>@${escapeHtml(state.user.login)}</code> in a single self-contained <code>index.html</code> page designed for GitHub Pages.</p>
+        <p class="opacity-85">When opened in your browser, click <strong>Sync Live</strong> to pull the latest repositories, file trees, commits, and READMEs from <code>api.github.com</code>. Then click <strong>Download Static Snapshot (.html)</strong> to save a baked-in copy that any AI or restricted browser can read without hitting <code>github.com</code>.</p>
+      `;
+    }
+
+    function populateLanguageFilter() {
+      const select = document.getElementById('repo-lang-filter');
+      const langs = Array.from(new Set(state.repos.map((r) => r.language).filter(Boolean))).sort();
+      const current = select.value;
+      select.innerHTML = '<option value="all">All languages</option>' +
+        langs.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      if (langs.includes(current)) select.value = current;
+    }
+
+    function renderRepoList() {
+      const q = document.getElementById('repo-search-input').value.trim().toLowerCase();
+      const lang = document.getElementById('repo-lang-filter').value;
+      const sort = document.getElementById('repo-sort-select').value;
+
+      let list = state.repos.filter((r) => {
+        const matchQ = !q || r.name.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q);
+        const matchL = lang === 'all' || r.language === lang;
+        return matchQ && matchL;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'name') return a.name.localeCompare(b.name);
+        if (sort === 'stars') return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+        return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+      });
+
+      const container = document.getElementById('repo-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="py-8 text-center text-sm opacity-75">No matching repositories found.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((r) => {
+        const dotColor = LANG_COLORS[r.language] || '#8b949e';
+        return `
+          <div class="py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2">
+                <button type="button" data-open-repo="${escapeHtml(r.name)}" class="text-base font-semibold text-blue-400 hover:underline truncate">
+                  ${escapeHtml(r.name)}
+                </button>
+                <span class="rounded-full border px-2 py-0.5 text-[11px] opacity-75">${r.private ? 'Private' : 'Public'}</span>
+              </div>
+              <p class="text-sm opacity-80">${escapeHtml(r.description || 'No description provided.')}</p>
+              <div class="flex flex-wrap items-center gap-4 text-xs opacity-75 pt-1">
+                ${r.language ? `<span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full inline-block" style="background:${dotColor}"></span>${escapeHtml(r.language)}</span>` : ''}
+                <span>&#9733; ${r.stargazers_count || 0}</span>
+                <span>Forks: ${r.forks_count || 0}</span>
+                <span>Updated ${formatDate(r.updated_at)}</span>
+              </div>
+            </div>
+            <button type="button" data-open-repo="${escapeHtml(r.name)}" class="shrink-0 self-start rounded-md border px-3 py-1 text-xs font-medium hover:opacity-80">
+              Inspect
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openRepoDetail(repoName) {
+      const repo = state.repos.find((r) => r.name === repoName);
+      if (!repo) return;
+      selectedRepoName = repoName;
+      switchTab('repo-detail');
+
+      document.getElementById('detail-repo-name').textContent = repo.full_name || `${state.user.login}/${repo.name}`;
+      document.getElementById('detail-repo-visibility').textContent = repo.private ? 'Private' : 'Public';
+      document.getElementById('detail-repo-desc').textContent = repo.description || 'No description provided.';
+      document.getElementById('detail-repo-stars').textContent = repo.stargazers_count || 0;
+      document.getElementById('detail-repo-forks').textContent = repo.forks_count || 0;
+      document.getElementById('detail-repo-branch').textContent = repo.default_branch || 'main';
+      document.getElementById('detail-github-link').href = repo.html_url || `https://github.com/${state.user.login}/${repo.name}`;
+
+      renderRepoDetailContents(repo);
+
+      // Attempt live fetch of contents, commits, and README if online
+      const owner = state.user.login;
+      try {
+        const [contentsRes, commitsRes, readmeRes] = await Promise.allSettled([
+          fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}/contents`),
+          fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}/commits?per_page=8`),
+          fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}/readme`)
+        ]);
+
+        if (contentsRes.status === 'fulfilled' && contentsRes.value.ok) {
+          const files = await contentsRes.value.json();
+          if (Array.isArray(files)) {
+            repo.files = files.map((f) => ({ name: f.name, type: f.type }));
+          }
+        }
+        if (commitsRes.status === 'fulfilled' && commitsRes.value.ok) {
+          const commits = await commitsRes.value.json();
+          if (Array.isArray(commits)) {
+            repo.commits = commits.map((c) => ({
+              sha: (c.sha || '').slice(0, 7),
+              message: c.commit?.message?.split('\n')[0] || '',
+              author: c.commit?.author?.name || owner,
+              date: c.commit?.author?.date || ''
+            }));
+          }
+        }
+        if (readmeRes.status === 'fulfilled' && readmeRes.value.ok) {
+          const rm = await readmeRes.value.json();
+          if (rm && rm.content) {
+            repo.readme = decodeURIComponent(escape(atob(rm.content.replace(/\n/g, ''))));
+          }
+        }
+        if (selectedRepoName === repo.name) {
+          renderRepoDetailContents(repo);
+        }
+      } catch (e) {
+        // Keep fallback repo details silently
+      }
+    }
+
+    function renderRepoDetailContents(repo) {
+      const filesEl = document.getElementById('detail-files-list');
+      const files = repo.files || [];
+      filesEl.innerHTML = files.length
+        ? files.map((f) => `<li class="py-1.5 flex items-center gap-2"><span>${f.type === 'dir' ? '[dir]' : '[file]'}</span><span>${escapeHtml(f.name)}</span></li>`).join('')
+        : '<li class="py-2 text-xs opacity-70">No file listing cached. Click Sync Live in a connected browser.</li>';
+
+      const commitsEl = document.getElementById('detail-commits-list');
+      const commits = repo.commits || [];
+      commitsEl.innerHTML = commits.length
+        ? commits.map((c) => `<li class="py-1.5"><div class="font-medium truncate">${escapeHtml(c.message)}</div><div class="text-xs opacity-70 font-mono">${escapeHtml(c.sha)} &middot; ${escapeHtml(c.author)} &middot; ${formatDate(c.date)}</div></li>`).join('')
+        : '<li class="py-2 text-xs opacity-70">No commits cached.</li>';
+
+      document.getElementById('detail-readme-content').textContent = repo.readme || 'No README available in snapshot.';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['overview', 'repositories', 'repo-detail', 'mirror', 'deploy'].forEach((t) => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tab || (tab === 'repo-detail' && btn.dataset.tab === 'repositories');
+        btn.classList.toggle('border-orange-500', isCurrent);
+        btn.classList.toggle('border-transparent', !isCurrent);
+        btn.classList.toggle('opacity-100', isCurrent);
+        btn.classList.toggle('opacity-70', !isCurrent);
+      });
+      if (tab === 'mirror') {
+        document.getElementById('ai-markdown-preview').value = buildMarkdownMirror();
+      }
+    }
+
+    function getGhHeaders(extra = {}) {
+      const token = (document.getElementById('gh-token-input')?.value || '').trim();
+      const headers = { Accept: 'application/vnd.github+json', ...extra };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return headers;
+    }
+
+    function buildBakedHtmlString() {
+      const tokenInput = document.getElementById('gh-token-input');
+      const prevVal = tokenInput ? tokenInput.value : '';
+      if (tokenInput) tokenInput.value = '';
+      const snapshotJson = JSON.stringify(state).replace(/<\/script>/gi, '<\\/script>');
+      const out = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(
+        /const EMBEDDED_SNAPSHOT = [\s\S]*?;\n\n    let state/,
+        `const EMBEDDED_SNAPSHOT = ${snapshotJson};\n\n    let state`
+      );
+      if (tokenInput) tokenInput.value = prevVal;
+      return out;
+    }
+
+    function downloadStaticSnapshot() {
+      const html = buildBakedHtmlString();
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded baked index.html');
+    }
+
+    async function syncFromGitHub(username, silent = false) {
+      const cleanUser = (username || '').trim();
+      if (!cleanUser) return;
+      const btn = document.getElementById('sync-btn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      try {
+        const hdrs = getGhHeaders();
+        const [userRes, reposRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}`, { headers: hdrs }),
+          fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}/repos?sort=updated&per_page=100`, { headers: hdrs })
+        ]);
+        if (!userRes.ok) throw new Error(`GitHub API returned ${userRes.status}`);
+        const userData = await userRes.json();
+        const reposData = reposRes.ok ? await reposRes.json() : [];
+
+        state = {
+          source: 'live-github-api',
+          syncedAt: new Date().toISOString(),
+          user: {
+            login: userData.login,
+            name: userData.name || userData.login,
+            avatar_url: userData.avatar_url || '',
+            bio: userData.bio || '',
+            location: userData.location || '',
+            blog: userData.blog || '',
+            followers: userData.followers || 0,
+            following: userData.following || 0,
+            html_url: userData.html_url || `https://github.com/${userData.login}`
+          },
+          repos: Array.isArray(reposData) ? reposData.map((r) => ({
+            name: r.name,
+            full_name: r.full_name,
+            description: r.description || '',
+            language: r.language || '',
+            stargazers_count: r.stargazers_count || 0,
+            forks_count: r.forks_count || 0,
+            private: !!r.private,
+            default_branch: r.default_branch || 'main',
+            updated_at: r.updated_at || '',
+            html_url: r.html_url || `https://github.com/${userData.login}/${r.name}`,
+            commits: [],
+            files: [],
+            readme: ''
+          })) : []
+        };
+        renderAll();
+        showBanner(`Synced ${state.repos.length} repositories for @${state.user.login} from GitHub API.`, 'success');
+      } catch (err) {
+        if (!silent) {
+          showBanner('Could not reach api.github.com from this environment — showing cached GimHub snapshot. Open in your browser or GitHub Pages to sync live.', 'warn');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sync Live';
+      }
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderPinnedAndOverview();
+      populateLanguageFilter();
+      renderRepoList();
+      if (activeTab === 'mirror') {
+        document.getElementById('ai-markdown-preview').value = buildMarkdownMirror();
+      }
+    }
+
+    // Event bindings
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('gimhub_theme') === 'light') isDark = false;
+      } catch (e) {}
+      applyTheme();
+      renderAll();
+      switchTab('overview');
+
+      // Auto-sync on load silently if api.github.com is reachable
+      syncFromGitHub(state.user.login, true);
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        isDark = !isDark;
+        applyTheme();
+      });
+
+      document.getElementById('brand-home-btn').addEventListener('click', () => switchTab('overview'));
+      document.getElementById('view-all-repos-btn').addEventListener('click', () => switchTab('repositories'));
+      document.getElementById('back-to-repos-btn').addEventListener('click', () => switchTab('repositories'));
+      document.getElementById('dismiss-banner-btn').addEventListener('click', () => {
+        document.getElementById('sync-banner').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('user-sync-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        syncFromGitHub(document.getElementById('username-input').value, false);
+      });
+
+      document.getElementById('repo-search-input').addEventListener('input', renderRepoList);
+      document.getElementById('repo-lang-filter').addEventListener('change', renderRepoList);
+      document.getElementById('repo-sort-select').addEventListener('change', renderRepoList);
+
+      document.body.addEventListener('click', (e) => {
+        const repoBtn = e.target.closest('[data-open-repo]');
+        if (repoBtn) {
+          openRepoDetail(repoBtn.dataset.openRepo);
+        }
+      });
+
+      document.getElementById('copy-ai-summary-btn').addEventListener('click', () => {
+        copyText(buildMarkdownMirror());
+      });
+      document.getElementById('mirror-copy-md-btn').addEventListener('click', () => {
+        copyText(buildMarkdownMirror());
+      });
+      document.getElementById('download-static-btn').addEventListener('click', downloadStaticSnapshot);
+      document.getElementById('mirror-download-html-btn').addEventListener('click', downloadStaticSnapshot);
+
+      document.getElementById('json-import-btn').addEventListener('click', () => {
+        const raw = document.getElementById('json-import-input').value.trim();
+        if (!raw) return showToast('Paste repository JSON first', true);
+        try {
+          const parsed = JSON.parse(raw);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.repos || []);
+          if (!Array.isArray(arr)) throw new Error('Expected an array');
+          state.repos = arr.map((r) => ({
+            name: r.name || 'untitled',
+            full_name: r.full_name || `${state.user.login}/${r.name || 'untitled'}`,
+            description: r.description || '',
+            language: r.language || '',
+            stargazers_count: r.stargazers_count || 0,
+            forks_count: r.forks_count || 0,
+            private: !!r.private,
+            default_branch: r.default_branch || 'main',
+            updated_at: r.updated_at || new Date().toISOString(),
+            html_url: r.html_url || `https://github.com/${state.user.login}/${r.name || 'untitled'}`,
+            commits: r.commits || [],
+            files: r.files || [],
+            readme: r.readme || ''
+          }));
+          state.source = 'manual-json-import';
+          state.syncedAt = new Date().toISOString();
+          renderAll();
+          showToast(`Loaded ${state.repos.length} repositories`);
+        } catch (err) {
+          showToast('Invalid JSON format', true);
+        }
+      });
+
+      // Publish, Fork & Upload handlers
+      document.getElementById('toggle-token-btn').addEventListener('click', () => {
+        const inp = document.getElementById('gh-token-input');
+        const btn = document.getElementById('toggle-token-btn');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          btn.textContent = 'Hide';
+        } else {
+          inp.type = 'password';
+          btn.textContent = 'Show';
+        }
+      });
+
+      document.getElementById('clear-token-btn').addEventListener('click', () => {
+        document.getElementById('gh-token-input').value = '';
+        document.getElementById('deploy-status-msg').textContent = 'Token cleared from memory.';
+        showToast('Token cleared');
+      });
+
+      function setDeployStatus(msg) {
+        document.getElementById('deploy-status-msg').textContent = msg;
+      }
+
+      function toBase64Utf8(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      async function upsertRepoFile(owner, repo, filePath, contentStr, message, branch = 'main') {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+        let sha = undefined;
+        try {
+          const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers: getGhHeaders() });
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            sha = existing.sha;
+          }
+        } catch (e) {}
+
+        const body = {
+          message: message || `Update ${filePath}`,
+          content: toBase64Utf8(contentStr),
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: getGhHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `Failed to upload ${filePath} (${putRes.status})`);
+        }
+        return putRes.json();
+      }
+
+      document.getElementById('deploy-pages-btn').addEventListener('click', async () => {
+        const token = document.getElementById('gh-token-input').value.trim();
+        if (!token) return showToast('Enter your temporary GitHub token first', true);
+        const repoName = document.getElementById('deploy-repo-name').value.trim() || 'gimhub';
+        const isPrivate = document.getElementById('deploy-repo-visibility').value === 'private';
+        const btn = document.getElementById('deploy-pages-btn');
+        const resultBox = document.getElementById('deploy-result-box');
+        btn.disabled = true;
+        resultBox.classList.add('hidden');
+
+        try {
+          setDeployStatus('Verifying authenticated user...');
+          const meRes = await fetch('https://api.github.com/user', { headers: getGhHeaders() });
+          if (!meRes.ok) throw new Error(`Authentication failed (${meRes.status})`);
+          const me = await meRes.json();
+          const owner = me.login;
+
+          setDeployStatus(`Checking repository ${owner}/${repoName}...`);
+          let repoRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`, { headers: getGhHeaders() });
+          let defaultBranch = 'main';
+          if (repoRes.status === 404) {
+            setDeployStatus(`Creating repository ${owner}/${repoName}...`);
+            const createRes = await fetch('https://api.github.com/user/repos', {
+              method: 'POST',
+              headers: getGhHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({
+                name: repoName,
+                private: isPrivate,
+                auto_init: true,
+                description: 'GimHub — Reachable GitHub Mirror'
+              })
+            });
+            if (!createRes.ok) {
+              const errData = await createRes.json().catch(() => ({}));
+              throw new Error(errData.message || `Could not create repo (${createRes.status})`);
+            }
+            const created = await createRes.json();
+            defaultBranch = created.default_branch || 'main';
+          } else if (repoRes.ok) {
+            const existingRepo = await repoRes.json();
+            defaultBranch = existingRepo.default_branch || 'main';
+          } else {
+            throw new Error(`Repo lookup failed (${repoRes.status})`);
+          }
+
+          setDeployStatus(`Uploading baked index.html to ${owner}/${repoName}...`);
+          const bakedHtml = buildBakedHtmlString();
+          await upsertRepoFile(owner, repoName, 'index.html', bakedHtml, 'Deploy GimHub index.html', defaultBranch);
+
+          setDeployStatus('Enabling GitHub Pages...');
+          let pagesUrl = `https://${owner}.github.io/${repoName === `${owner}.github.io` ? '' : repoName + '/'}`;
+          const pagesRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/pages`, {
+            method: 'POST',
+            headers: getGhHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ source: { branch: defaultBranch, path: '/' } })
+          });
+          if (pagesRes.ok) {
+            const pagesData = await pagesRes.json();
+            if (pagesData.html_url) pagesUrl = pagesData.html_url;
+          }
+
+          setDeployStatus('Deployed successfully!');
+          resultBox.innerHTML = `
+            <div><strong>Repository:</strong> <a href="https://github.com/${escapeHtml(owner)}/${escapeHtml(repoName)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtml(owner)}/${escapeHtml(repoName)}</a></div>
+            <div><strong>GitHub Pages URL:</strong> <a href="${escapeHtml(pagesUrl)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtml(pagesUrl)}</a></div>
+            <div class="opacity-80">Note: GitHub Pages usually takes 30–60 seconds to finish its first build.</div>
+          `;
+          resultBox.classList.remove('hidden');
+          showToast('GimHub deployed to GitHub Pages!');
+          syncFromGitHub(owner, true);
+        } catch (err) {
+          setDeployStatus(`Error: ${err.message}`);
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('fork-repo-btn').addEventListener('click', async () => {
+        const token = document.getElementById('gh-token-input').value.trim();
+        if (!token) return showToast('Enter your temporary GitHub token first', true);
+        const target = document.getElementById('fork-target-input').value.trim();
+        if (!target.includes('/')) return showToast('Enter target as owner/repo', true);
+        const [owner, repo] = target.split('/');
+        try {
+          setDeployStatus(`Forking ${target}...`);
+          const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/forks`, {
+            method: 'POST',
+            headers: getGhHeaders({ 'Content-Type': 'application/json' })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.message || `Fork failed (${res.status})`);
+          }
+          const forked = await res.json();
+          setDeployStatus(`Forked to ${forked.full_name}`);
+          showToast(`Forked ${forked.full_name}`);
+          syncFromGitHub(state.user.login, true);
+        } catch (err) {
+          setDeployStatus(`Error: ${err.message}`);
+          showToast(err.message, true);
+        }
+      });
+
+      document.getElementById('upload-file-picker').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        document.getElementById('upload-path-input').value = file.name;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('upload-file-content').value = reader.result || '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('upload-file-btn').addEventListener('click', async () => {
+        const token = document.getElementById('gh-token-input').value.trim();
+        if (!token) return showToast('Enter your temporary GitHub token first', true);
+        const repoFull = document.getElementById('upload-repo-input').value.trim();
+        const filePath = document.getElementById('upload-path-input').value.trim();
+        const commitMsg = document.getElementById('upload-commit-msg').value.trim() || 'Update via GimHub';
+        const contentStr = document.getElementById('upload-file-content').value;
+        if (!repoFull.includes('/') || !filePath) return showToast('Provide owner/repo and file path', true);
+        const [owner, repo] = repoFull.split('/');
+        try {
+          setDeployStatus(`Uploading ${filePath} to ${repoFull}...`);
+          const repoRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { headers: getGhHeaders() });
+          const repoInfo = repoRes.ok ? await repoRes.json() : {};
+          await upsertRepoFile(owner, repo, filePath, contentStr, commitMsg, repoInfo.default_branch || 'main');
+          setDeployStatus(`Uploaded ${filePath} to ${repoFull}`);
+          showToast(`Committed ${filePath}`);
+        } catch (err) {
+          setDeployStatus(`Error: ${err.message}`);
+          showToast(err.message, true);
+        }
+      });
+
+    });
+  </script>
+</body>
+</html>
